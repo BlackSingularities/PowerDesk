@@ -1,12 +1,25 @@
-# PowerDesk
+<!-- header:start -->
+<h1 align="center">PowerDesk</h1>
 
-<!-- posters:start -->
 <p align="center">
-  <img src="docs/posters/windows.png" alt="PowerDesk – Windows" width="460">
+  <a href="https://redzikowski.com/portfolio/powerdesk"><img src="docs/readme/icon.png" alt="PowerDesk" width="128" height="128"></a>
 </p>
 
-<p align="center"><a href="https://redzikowski.com/portfolio/powerdesk">redzikowski.com/portfolio/powerdesk</a></p>
-<!-- posters:end -->
+<p align="center">
+  <strong>Pulpit, pasek zadań, menu Start i menedżer plików dla Windows 10 i 11 w jednym natywnym programie.</strong><br>
+  <em>Desktop, taskbar, Start menu and file manager for Windows 10 and 11 in one native program.</em>
+</p>
+
+<p align="center">
+  <a href="https://redzikowski.com/portfolio/powerdesk"><img alt="download" src="https://img.shields.io/github/v/release/BlackSingularities/PowerDesk?label=download&color=fe7d37&filter=v*"></a>
+  <a href="https://buycoffee.to/adamredzikowski"><img alt="support buycoffee.to" src="https://img.shields.io/badge/support-buycoffee.to-ff5f5f"></a>
+  <img alt="Windows 10+" src="https://img.shields.io/badge/Windows-10%2B-0078D4">
+</p>
+
+<p align="center">
+  <img src="docs/readme/screenshot-1.webp" alt="Widok Komputer: procesor, pamięć, dyski, foldery i narzędzia systemu" width="860">
+</p>
+<!-- header:end -->
 
 Pulpit, pasek zadań, menu Start i menedżer plików dla Windows 10/11 w jednym programie – natywnie
 w Rust + Slint, bez przeglądarki w środku. Zastępuje Eksplorator Windows (także jako powłoka po
@@ -48,3 +61,13 @@ Struktura: `core/` – backend bez interfejsu (pliki, integracja z Windows), `ap
 ## Licencja
 
 Zobacz [LICENSE](LICENSE).
+
+## Plakaty
+
+<!-- posters:start -->
+<p align="center">
+  <img src="docs/posters/windows.png" alt="PowerDesk – Windows" width="460">
+</p>
+
+<p align="center"><a href="https://redzikowski.com/portfolio/powerdesk">redzikowski.com/portfolio/powerdesk</a></p>
+<!-- posters:end -->
