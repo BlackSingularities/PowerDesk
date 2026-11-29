@@ -31,7 +31,34 @@
         "nakładka FPS pod Alt+R",
         "bez uprawnień administratora"
       ],
-      "meta": "Windows 10 i 11"
+      "meta": "Windows 10 i 11",
+      "en": {
+        "file": "windows-en.png",
+        "title": "Desktop and files *in one program*",
+        "lead": "A file manager with tabs and two panes, a desktop with widgets, a taskbar and a Start menu – native, for Windows.",
+        "features": [
+          "tabs and two panes",
+          "desktop with widgets",
+          "taskbar and Start menu",
+          "FPS overlay on Alt+R",
+          "no administrator rights"
+        ],
+        "meta": "Windows 10 and 11",
+        "shots": [
+          {
+            "caption": "This PC"
+          },
+          {
+            "caption": "Gallery"
+          },
+          {
+            "caption": "Settings"
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "en": {
+    "label": "shell and file manager"
+  }
 }
