@@ -405,6 +405,13 @@ pub fn no_activate(hwnd: isize) {
     }
 }
 
+/// Okno najwyższego poziomu pod kursorem.
+pub fn window_at_cursor() -> isize {
+    use windows::Win32::UI::WindowsAndMessaging::{GetAncestor, WindowFromPoint, GA_ROOT};
+    let (x, y) = cursor();
+    unsafe { GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT).0 as isize }
+}
+
 /// Czy punkt ekranu leży na którymś monitorze (zapamiętane miejsce po odłączeniu monitora).
 pub fn on_screen(x: i32, y: i32) -> bool {
     use windows::Win32::Graphics::Gdi::{MonitorFromPoint, MONITOR_DEFAULTTONULL};

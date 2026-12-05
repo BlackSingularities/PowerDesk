@@ -35,6 +35,8 @@ pub fn mode(sources: &[String], dest: &str, keys: Keys) -> &'static str {
     }
 }
 
+/// Wysokość paska kart (piksele logiczne) – tylko tam najechanie przełącza kartę.
+const TAB_STRIP: f32 = 46.0;
 /// Cel „Półka” – upuszczone pliki trafiają na półkę, bez kopiowania.
 pub const SHELF: &str = "ofp:shelf";
 /// Cel „Przypięte” w panelu bocznym – upuszczone foldery zostają przypięte.
@@ -69,6 +71,8 @@ struct Handler {
     ui: slint::Weak<MainWindow>,
     /// Pierwszy ruch po wejściu – hover trzeba ustawić od nowa.
     fresh: Cell<bool>,
+    /// Karta pod przeciąganymi plikami i chwila najechania – po chwili się otwiera, jak w Eksploratorze.
+    hover_tab: std::cell::RefCell<Option<(usize, std::time::Instant)>>,
 }
 
 impl Handler {
@@ -98,9 +102,40 @@ impl Handler {
     }
 }
 
+impl Handler {
+    /// Przytrzymanie plików nad kartą przełącza na nią – można upuścić w konkretnym miejscu tej karty.
+    fn hover_tabs(&self, y: i32, target: &str) {
+        let Some(ui) = self.ui.upgrade() else { return };
+        let in_strip = y as f32 / ui.window().scale_factor() < TAB_STRIP;
+        let mut tab = None;
+        crate::with_state(|s| {
+            let b = s.borrow();
+            tab = b.tabs.iter().position(|t| t.path == target).filter(|&i| i != b.active);
+        });
+        let tab = tab.filter(|_| in_strip && !target.is_empty());
+        let mut h = self.hover_tab.borrow_mut();
+        match (tab, *h) {
+            (Some(i), Some((was, at))) if i == was => {
+                if at.elapsed() >= std::time::Duration::from_millis(600) {
+                    *h = None;
+                    let win = ui.as_weak();
+                    slint::Timer::single_shot(std::time::Duration::from_millis(1), move || {
+                        if let Some(ui) = win.upgrade() {
+                            ui.invoke_activate_tab(i as i32);
+                        }
+                    });
+                }
+            }
+            (Some(i), _) => *h = Some((i, std::time::Instant::now())),
+            (None, _) => *h = None,
+        }
+    }
+}
+
 impl dnd::DropHandler for Handler {
     fn over(&self, x: i32, y: i32, keys: Keys, paths: &[String]) -> Effect {
         let target = self.target_at(x, y);
+        self.hover_tabs(y, &target);
         effect(paths, &target, keys).0
     }
 
@@ -135,7 +170,7 @@ pub fn register(s: &Shared) {
         return;
     }
     let ui = s.borrow().ui.clone();
-    let _ = dnd::register(hwnd, Box::new(Handler { ui, fresh: Cell::new(true) }));
+    let _ = dnd::register(hwnd, Box::new(Handler { ui, fresh: Cell::new(true), hover_tab: Default::default() }));
 }
 
 /// Start przeciągania elementu `i` (z zaznaczeniem, jeśli należy do niego).

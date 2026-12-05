@@ -534,8 +534,10 @@ pub fn toggle(s: &Shared, key: &str) {
                 crate::taskbar::close();
                 powerdesk_core::shellswap::restore();
                 powerdesk_core::startmenu::pause_hook(true);
+                powerdesk_core::trayhost::pause(true);
             } else {
                 powerdesk_core::startmenu::pause_hook(false);
+                powerdesk_core::trayhost::pause(false);
                 crate::desktop::open(s);
                 crate::taskbar::open(s);
             }

@@ -6,7 +6,7 @@
 //! wierzchu”), a każdy komunikat przekazujemy też jemu – AppBary, obszar roboczy i jego okienka
 //! działają jak dotąd, a ikony zostają u niego, gdy PowerDesk się zamknie.
 
-use std::sync::atomic::{AtomicIsize, AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicU32, AtomicU64, Ordering};
 use std::sync::OnceLock;
 
 use parking_lot::Mutex;
@@ -113,6 +113,8 @@ static ANCHOR: Mutex<(i32, i32, i32, i32)> = Mutex::new((0, 0, 0, 0));
 
 /// Nasze okno zasobnika.
 static OWN: AtomicIsize = AtomicIsize::new(0);
+/// Pasek PowerDesk wyłączony – nasze okno nie wychodzi przed zasobnik Windows.
+static PAUSED: AtomicBool = AtomicBool::new(false);
 /// Pasek Eksploratora, któremu przekazujemy komunikaty (0 – nie działa albo jeszcze nie znaleziony).
 static EXPLORER: AtomicIsize = AtomicIsize::new(0);
 /// Komunikat „TaskbarCreated” i chwila (ms od 1970) naszego ostatniego rozgłoszenia.
@@ -458,6 +460,11 @@ fn icon_rect() -> (i32, i32, i32, i32) {
     *ANCHOR.lock()
 }
 
+/// Tryb bez paska PowerDesk: zasobnikiem zajmuje się Windows.
+pub fn pause(on: bool) {
+    PAUSED.store(on, Ordering::SeqCst);
+}
+
 /// Okno zasobnika i wezwanie programów (TaskbarCreated), żeby dodały ikony od nowa.
 /// `on_change` woła się z wątku zasobnika po każdej zmianie ikon.
 pub fn start(on_change: impl Fn() + Send + Sync + 'static) {
@@ -488,7 +495,7 @@ pub fn start(on_change: impl Fn() + Send + Sync + 'static) {
         drop(icons);
         if crate::shellmode::active() {
             crate::shellmode::appbar_prune();
-        } else {
+        } else if !PAUSED.load(Ordering::SeqCst) {
             // Eksplorator potrafi wysunąć swój pasek przed nasze okno (zmiana ustawień, monitorów).
             raise();
         }

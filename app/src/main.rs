@@ -492,6 +492,9 @@ fn main() -> Result<(), slint::PlatformError> {
     if !st.borrow().prefs.shell_only {
         desktop::open(&st);
         taskbar::open(&st);
+    } else {
+        // Klawisz Win, Win+V i skróty powłoki zostają przy Windows.
+        powerdesk_core::startmenu::pause_hook(true);
     }
     // Nakładka z wydajnością: skrót Alt+R, a jeśli była włączona – od razu.
     overlay::init();

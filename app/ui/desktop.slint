@@ -75,6 +75,8 @@ export component DesktopWindow inherits Window {
     callback rename-cancel();
     callback menu-chosen(int);
     callback refresh();
+    /// Przeciągane ikony wyszły nad inne okno – true: dalej prowadzi przeciąganie systemowe.
+    callback drag-out() -> bool;
     /// Kółko nad pulpitem; true – zużyte (Ctrl+kółko zmienia rozmiar ikon).
     callback wheel(length) -> bool;
 
@@ -218,6 +220,11 @@ export component DesktopWindow inherits Window {
                     if (root.dragging) {
                         root.drag-dx = self.absolute-position.x + self.mouse-x - root.press-wx;
                         root.drag-dy = self.absolute-position.y + self.mouse-y - root.press-wy;
+                        if (root.drag-out()) {
+                            root.dragging = false;
+                            root.drag-dx = 0;
+                            root.drag-dy = 0;
+                        }
                     }
                 }
             }

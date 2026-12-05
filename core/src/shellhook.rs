@@ -7,7 +7,7 @@
 //! (ukryty pasek Eksploratora), żeby jego stan został spójny, gdy PowerDesk się zamknie.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::atomic::{AtomicIsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 use windows::core::{s, w};
@@ -55,6 +55,8 @@ static MSG_ID: OnceLock<u32> = OnceLock::new();
 static ON_CHANGE: OnceLock<Box<dyn Fn() + Send + Sync>> = OnceLock::new();
 /// Nasze okno haka i okno menedżera zadań sprzed nas (Eksplorator).
 static OWN: AtomicIsize = AtomicIsize::new(0);
+/// Okno menedżera zadań oddane Eksploratorowi – nie odbieramy go (tryb bez paska PowerDesk).
+static RELEASED: AtomicBool = AtomicBool::new(false);
 static PREV_TASKMAN: AtomicIsize = AtomicIsize::new(0);
 
 /// Okna, które teraz migają.
@@ -112,6 +114,7 @@ unsafe fn claim_taskman() {
 
 /// Oddaje okno menedżera zadań Eksploratorowi (przy zamykaniu PowerDesk).
 pub fn release() {
+    RELEASED.store(true, Ordering::SeqCst);
     let prev = PREV_TASKMAN.load(Ordering::SeqCst);
     unsafe {
         let Some((get, set)) = taskman_fns() else { return };
@@ -237,6 +240,9 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
 
 /// Startuje nasłuch (własny wątek z ukrytym oknem); `on_change` – miganie, postęp albo plakietki się zmieniły.
 pub fn start(on_change: impl Fn() + Send + Sync + 'static) {
+    // Pasek PowerDesk znów działa – także po ponownym włączeniu, gdy wątek już istnieje.
+    RELEASED.store(false, Ordering::SeqCst);
+    unsafe { claim_taskman() };
     if ON_CHANGE.set(Box::new(on_change)).is_err() {
         return;
     }
@@ -255,7 +261,9 @@ pub fn start(on_change: impl Fn() + Send + Sync + 'static) {
         // Restart Eksploratora zabiera mu okno menedżera zadań z powrotem – odbieramy co kilka sekund.
         std::thread::spawn(|| loop {
             std::thread::sleep(std::time::Duration::from_secs(5));
-            unsafe { claim_taskman() };
+            if !RELEASED.load(Ordering::SeqCst) {
+                unsafe { claim_taskman() };
+            }
             let dead: Vec<isize> = PROGRESS.lock().unwrap().iter().map(|(h, _)| *h).chain(OVERLAYS.lock().unwrap().iter().map(|(h, _)| *h)).filter(|&h| !unsafe { IsWindow(Some(HWND(h as *mut _))).as_bool() }).collect();
             if dead.into_iter().fold(false, |d, h| forget(h) | d) {
                 changed();

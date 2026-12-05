@@ -511,6 +511,7 @@ fn add_widget(s: &Shared, n: usize, kind: &str, x: f32, y: f32) {
 fn wire_icons(s: &Shared, w: &DesktopWindow) {
     let s2 = s.clone();
     w.on_wheel(move |d| wheel(&s2, d));
+    w.on_drag_out(drag_out);
     let s2 = s.clone();
     w.on_open(move |i| open_item(&s2, i as usize));
     let s2 = s.clone();
@@ -825,6 +826,35 @@ fn band(s: &Shared, (x, y, w, h): (f32, f32, f32, f32), ctrl: bool) {
         }
     });
     render(s);
+}
+
+/// Kursor z przeciąganymi ikonami nad oknem innym niż pulpit: dalej jak z Eksploratora – pliki
+/// można upuścić w dowolnym programie, oknie folderów, na karcie albo na pasku.
+fn drag_out() -> bool {
+    let at = powerdesk_core::taskwin::window_at_cursor();
+    let Some((paths, w)) = D.with(|d| {
+        let d = d.borrow();
+        if d.windows.iter().any(|w| crate::window_hwnd(w.window()) == at) {
+            return None;
+        }
+        let paths = selected(&d);
+        if paths.is_empty() {
+            return None;
+        }
+        d.windows.first().map(|w| (paths, w.as_weak()))
+    }) else {
+        return false;
+    };
+    // Ikona z wciśniętym przyciskiem trzyma wskaźnik – puszczamy go przed przeciąganiem systemowym.
+    slint::Timer::single_shot(Duration::from_millis(1), move || {
+        if let Some(w) = w.upgrade() {
+            w.window().dispatch_event(slint::platform::WindowEvent::PointerReleased { position: slint::LogicalPosition::new(-1.0, -1.0), button: slint::platform::PointerEventButton::Left });
+        }
+        powerdesk_core::dnd::start_drag(paths, |_| {
+            let _ = slint::invoke_from_event_loop(refresh_soon);
+        });
+    });
+    true
 }
 
 /// Upuszczenie przeciąganych ikon: przesunięcie o tyle pól, ile wyszło z ruchu myszy.

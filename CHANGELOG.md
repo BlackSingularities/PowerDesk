@@ -1,5 +1,11 @@
 # Zmiany
 
+## 1.1.13
+
+- Ikony z pulpitu PowerDesk można przeciągać do innych programów, okien folderów, na karty i na pasek, jak w Eksploratorze.
+- Przytrzymanie przeciąganych plików nad kartą przełącza na tę kartę.
+- Bez pulpitu i paska PowerDesk system dostaje z powrotem klawisz Win, postęp na pasku i zasobnik, także po uruchomieniu w tym trybie.
+
 ## 1.1.11
 
 - „Zgłoś błąd lub sugestię…” w ustawieniach otwiera formularz: opis trafia prosto do autora przez redzikowski.com, e-mail jest opcjonalny (wcześniej raport trafiał tylko do schowka).
